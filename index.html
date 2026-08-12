@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portoex | Central de Acessos</title>
+
+<!-- PWA / instalação como app -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1A3A6E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Portoex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -119,6 +130,52 @@
   }
   footer strong{color:var(--navy);}
 
+  /* ---------- INSTALL BUTTON ---------- */
+  .install-btn{
+    margin-left:auto;
+    display:flex; align-items:center; gap:8px;
+    background:var(--orange); color:#fff; border:none;
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px;
+    letter-spacing:0.4px; text-transform:uppercase;
+    padding:12px 20px; border-radius:12px; cursor:pointer;
+    box-shadow:0 8px 20px rgba(232,97,26,0.35);
+    transition:transform .15s ease, box-shadow .15s ease;
+    white-space:nowrap;
+  }
+  .install-btn:hover{transform:translateY(-2px); box-shadow:0 12px 26px rgba(232,97,26,0.45);}
+  .install-btn svg{width:18px; height:18px; stroke:#fff; fill:none; stroke-width:2.2;}
+  .install-btn[hidden]{display:none;}
+
+  /* ---------- IOS INSTALL MODAL ---------- */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(15,39,78,0.55);
+    display:flex; align-items:flex-end; justify-content:center;
+    z-index:100; padding:0;
+  }
+  .modal-backdrop[hidden]{display:none;}
+  .modal{
+    background:#fff; border-radius:20px 20px 0 0; padding:28px 24px 32px;
+    max-width:480px; width:100%; box-shadow:0 -10px 40px rgba(0,0,0,0.25);
+  }
+  .modal h3{
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:22px;
+    color:var(--navy); margin:0 0 14px;
+  }
+  .modal ol{margin:0 0 20px; padding-left:20px; color:var(--ink); font-size:15px; line-height:1.9;}
+  .modal ol b{color:var(--navy);}
+  .modal-icon-row{display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; margin-bottom:6px;}
+  .modal-close{
+    width:100%; padding:13px; border:none; border-radius:12px;
+    background:var(--navy); color:#fff; font-family:'Barlow Condensed',sans-serif;
+    font-weight:700; font-size:15px; letter-spacing:0.4px; text-transform:uppercase;
+    cursor:pointer;
+  }
+
+  @media (max-width:700px){
+    .header-inner{position:relative;}
+    .install-btn{margin-left:0; margin-top:6px; width:100%; justify-content:center;}
+  }
+
   @media (max-width:560px){
     header{padding:44px 18px 64px;}
     .brand-text h1{font-size:32px;}
@@ -136,8 +193,24 @@
       <h1>Central de Acessos</h1>
       <p>Painel único com os sistemas internos desenvolvidos para coleta de dados, conferência, inventário, gestão de mão de obra e operações da Portoex.</p>
     </div>
+    <button class="install-btn" id="installBtn" hidden>
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v13m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+      Instalar app
+    </button>
   </div>
 </header>
+
+<div class="modal-backdrop" id="iosModal" hidden>
+  <div class="modal">
+    <h3>Instalar na tela de início</h3>
+    <ol>
+      <li>Toque no ícone <b>Compartilhar</b> (o quadrado com a seta ↑) na barra do Safari.</li>
+      <li>Role para baixo e toque em <b>"Adicionar à Tela de Início"</b>.</li>
+      <li>Toque em <b>"Adicionar"</b> no canto superior direito.</li>
+    </ol>
+    <button class="modal-close" id="iosModalClose">Entendi</button>
+  </div>
+</div>
 
 <main>
 
@@ -182,6 +255,15 @@
         </div>
         <h3 class="card-title">Ferramentas Mattel</h3>
         <p class="card-desc">Construção e acompanhamento de todas as etapas do processo Mattel — etiquetas, coleta e separação por NF.</p>
+        <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+      </a>
+
+      <a class="card" href="https://andreluis-star.github.io/MATTEL-BIPADOR/" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5v14M8 5v14M11 5v14M15 5v10M18 5v14M21 5v14"/></svg>
+        </div>
+        <h3 class="card-title">Bipador Mattel</h3>
+        <p class="card-desc">Conferência por Processo, Minuta ou Nota Fiscal dos itens Mattel.</p>
         <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
       </a>
 
@@ -305,6 +387,56 @@
 <footer>
   Uso interno &middot; <strong>Portoex</strong> — Coordenação de Logística Interna / Expedição
 </footer>
+
+<script>
+  // Registra o service worker (necessário para o navegador considerar o site instalável)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+
+  const installBtn = document.getElementById('installBtn');
+  const iosModal = document.getElementById('iosModal');
+  const iosModalClose = document.getElementById('iosModalClose');
+  let deferredPrompt = null;
+
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isInStandaloneMode = window.matchMedia('(display-mode: standalone)').matches
+    || window.navigator.standalone === true;
+
+  if (!isInStandaloneMode) {
+    if (isIos) {
+      // Safari não dispara beforeinstallprompt: mostra o botão direto,
+      // que abre as instruções manuais de "Adicionar à Tela de Início".
+      installBtn.hidden = false;
+    } else {
+      // Chrome/Edge/Android: espera o navegador sinalizar que é instalável.
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.hidden = false;
+      });
+    }
+  }
+
+  installBtn.addEventListener('click', async () => {
+    if (isIos) {
+      iosModal.hidden = false;
+      return;
+    }
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.hidden = true;
+  });
+
+  iosModalClose.addEventListener('click', () => { iosModal.hidden = true; });
+  iosModal.addEventListener('click', (e) => { if (e.target === iosModal) iosModal.hidden = true; });
+
+  window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
+</script>
 
 </body>
 </html>
