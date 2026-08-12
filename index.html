@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portoex | Central de Acessos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1A3A6E;
+    --navy-deep:#0F274E;
+    --orange:#E8611A;
+    --orange-soft:#FFA366;
+    --paper:#F5F6F8;
+    --card:#FFFFFF;
+    --ink:#1B2430;
+    --muted:#6B7686;
+    --line:#E4E7EC;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;}
+
+  /* ---------- HEADER ---------- */
+  header{
+    background:linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color:#fff;
+    padding:56px 24px 72px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute; right:-80px; top:-80px;
+    width:320px; height:320px; border-radius:50%;
+    background:radial-gradient(circle, rgba(232,97,26,0.35) 0%, rgba(232,97,26,0) 70%);
+  }
+  .header-inner{
+    max-width:1180px; margin:0 auto; position:relative; z-index:1;
+    display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+  }
+  .logo-mark{
+    width:64px; height:64px; border-radius:14px;
+    background:var(--orange);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:34px;
+    color:#fff; letter-spacing:-1px; flex-shrink:0;
+    box-shadow:0 8px 20px rgba(0,0,0,0.25);
+  }
+  .brand-text .eyebrow{
+    font-family:'Barlow Condensed',sans-serif; text-transform:uppercase;
+    letter-spacing:3px; font-size:13px; color:var(--orange-soft); font-weight:600;
+  }
+  .brand-text h1{
+    font-family:'Barlow Condensed',sans-serif; font-weight:800;
+    font-size:44px; margin:2px 0 4px; letter-spacing:0.5px;
+  }
+  .brand-text p{margin:0; color:#C9D3E4; font-size:15px; max-width:520px;}
+
+  /* ---------- MAIN ---------- */
+  main{max-width:1180px; margin:-40px auto 60px; padding:0 24px;}
+
+  .section{margin-top:48px;}
+  .section:first-child{margin-top:0;}
+  .section-head{
+    display:flex; align-items:baseline; gap:12px; margin-bottom:18px; padding-left:4px;
+  }
+  .section-num{
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px;
+    color:var(--orange); letter-spacing:2px; background:#FFF0E6;
+    padding:3px 10px; border-radius:20px;
+  }
+  .section-head h2{
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:24px;
+    margin:0; color:var(--navy); letter-spacing:0.3px;
+  }
+
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:16px;
+  }
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:22px; text-decoration:none; color:var(--ink);
+    display:flex; flex-direction:column; gap:14px;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    position:relative; overflow:hidden;
+  }
+  .card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 14px 30px rgba(26,58,110,0.14);
+    border-color:var(--orange);
+  }
+  .card:focus-visible{
+    outline:3px solid var(--orange); outline-offset:2px;
+  }
+  .icon-wrap{
+    width:46px; height:46px; border-radius:12px;
+    background:linear-gradient(135deg, var(--navy) 0%, #2C5AA0 100%);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .icon-wrap svg{width:24px; height:24px; stroke:#fff; fill:none; stroke-width:1.8;}
+  .card-title{
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:19px;
+    line-height:1.2; color:var(--navy); margin:0;
+  }
+  .card-desc{font-size:13.5px; color:var(--muted); line-height:1.45; margin:0; flex-grow:1;}
+  .card-cta{
+    display:flex; align-items:center; gap:6px;
+    font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:14px;
+    color:var(--orange); letter-spacing:0.4px; text-transform:uppercase;
+  }
+  .card-cta svg{width:15px; height:15px; stroke:var(--orange); fill:none; stroke-width:2.4; transition:transform .18s ease;}
+  .card:hover .card-cta svg{transform:translateX(4px);}
+
+  footer{
+    text-align:center; padding:32px 24px 48px; color:var(--muted); font-size:13px;
+  }
+  footer strong{color:var(--navy);}
+
+  @media (max-width:560px){
+    header{padding:44px 18px 64px;}
+    .brand-text h1{font-size:32px;}
+    main{margin-top:-32px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-mark">P</div>
+    <div class="brand-text">
+      <div class="eyebrow">Portoex &middot; Logística Interna / Expedição</div>
+      <h1>Central de Acessos</h1>
+      <p>Painel único com os sistemas internos desenvolvidos para coleta de dados, conferência, inventário, gestão de mão de obra e operações da Portoex.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <h2>Painéis e Indicadores</h2>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="https://andreluis-star.github.io/Painel_Terceiros/" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19V9m6 10V5m6 14v-7"/></svg>
+        </div>
+        <h3 class="card-title">Painel Geral de Dados</h3>
+        <p class="card-desc">Visão consolidada de indicadores de terceiros e operação.</p>
+        <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+      </a>
+
+      <a class="card" href="https://andreluis-star.github.io/PAINEL-EXP/config.html" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg>
+        </div>
+        <h3 class="card-title">Dash Expedição</h3>
+        <p class="card-desc">Indicadores operacionais da Expedição / Logística Interna.</p>
+        <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+      </a>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <h2>Mattel</h2>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="https://andreluis-star.github.io/ETIQUETAS-MATTEL/" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.5 12.5L12 21l-9-9V4h8l9.5 9.5zM7 7h.01"/></svg>
+        </div>
+        <h3 class="card-title">Ferramentas Mattel</h3>
+        <p class="card-desc">Construção e acompanhamento de todas as etapas do processo Mattel — etiquetas, coleta e separação por NF.</p>
+        <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+      </a>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <h2>Conferência de Cargas</h2>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="https://andreluis-star.github.io/conferencia-geral/admin.html" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-5 9l2 2 4-4"/></svg>
+        </div>
+        <h3 class="card-title">Conferência / Controle de Insumos e Paletes</h3>
+        <p class="card-desc">Painel administrativo do programa de conferência geral.</p>
+        <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+      </a>
+
+      <a class="card" href="https://andreluis-star.github.io/conferencia-geral/conferente.html" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 6l2 14h12l2-14M4 6l1-3h14l1 3M9 10v6m6-6v6"/></svg>
+        </div>
+        <h3 class="card-title">Coletor de Dados — Conferente</h3>
+        <p class="card-desc">Interface mobile do conferente para lançamento de doca, insumos e paletes.</p>
+        <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+      </a>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <h2>Inventário</h2>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="https://andreluis-star.github.io/INVENTARIO_PORTOEX_2026/" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16zM3.27 6.96L12 12l8.73-5.04M12 22.08V12"/></svg>
+        </div>
+        <h3 class="card-title">Inventário — Gestão Inteligente</h3>
+        <p class="card-desc">Sistema de gestão do inventário, com estatísticas por operador e localizações.</p>
+        <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+      </a>
+
+      <a class="card" href="https://alacosta27-png.github.io/portoex-inventario/" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l3-4h12l3 4M3 7v13a1 1 0 001 1h16a1 1 0 001-1V7M3 7h18M9 11h6"/></svg>
+        </div>
+        <h3 class="card-title">Inventário — Coleta de Dados</h3>
+        <p class="card-desc">App PWA de leitura por código de barras para apontamento em campo.</p>
+        <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+      </a>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-num">05</span>
+      <h2>Gestão de Pessoas</h2>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="https://alacosta27-png.github.io/CONTROLE-MAO-DE-OBRA/" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        <h3 class="card-title">Painel de Vagas / Acertos Automáticos</h3>
+        <p class="card-desc">Mural de vagas, ponto e avaliação de mão de obra terceirizada.</p>
+        <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+      </a>
+
+      <a class="card" href="https://alacosta27-png.github.io/INCENTIVO_PORTOEX/" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15a4 4 0 100-8 4 4 0 000 8zM8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg>
+        </div>
+        <h3 class="card-title">Sistema de Incentivo</h3>
+        <p class="card-desc">Acompanhamento de metas e premiação da equipe.</p>
+        <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+      </a>
+
+      <a class="card" href="https://andreluis-star.github.io/SOLICITA-FERIAS/" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3M3 21l4-9 5 3 5-7 4 13H3z"/></svg>
+        </div>
+        <h3 class="card-title">Formulário de Férias</h3>
+        <p class="card-desc">Solicitação e preenchimento de férias pelos colaboradores.</p>
+        <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+      </a>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-num">06</span>
+      <h2>Logística Externa</h2>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="https://andreluis-star.github.io/AGENDA-TERCEIROS/" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>
+        </div>
+        <h3 class="card-title">Agenda Conjunta — Captação de Fretes</h3>
+        <p class="card-desc">Agendamento colaborativo para captação de fretes com terceiros.</p>
+        <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+      </a>
+
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Uso interno &middot; <strong>Portoex</strong> — Coordenação de Logística Interna / Expedição
+</footer>
+
+</body>
+</html>
