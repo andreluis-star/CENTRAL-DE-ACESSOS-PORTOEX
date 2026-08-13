@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portoex | Painel Admin — Central de Acessos</title>
+<meta name="theme-color" content="#1A3A6E">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1A3A6E; --navy-deep:#0F274E; --navy-light:#2C5AA0;
+    --orange:#E8611A; --orange-soft:#FFA366;
+    --paper:#F5F6F8; --card:#FFFFFF; --ink:#1B2430; --muted:#6B7686; --line:#E4E7EC;
+    --danger:#C4432B; --danger-bg:#FDECE8;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;}
+  [hidden]{display:none !important;}
+
+  header{
+    background:linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color:#fff; padding:28px 24px;
+  }
+  .header-inner{max-width:1100px; margin:0 auto; display:flex; align-items:center; gap:16px; flex-wrap:wrap;}
+  .logo-mark{width:44px; height:44px; border-radius:12px; background:var(--orange); display:flex; align-items:center; justify-content:center; font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:24px; color:#fff; flex-shrink:0;}
+  .header-inner h1{font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:26px; margin:0; letter-spacing:0.3px;}
+  .header-inner .sub{color:#C9D3E4; font-size:13px; margin:2px 0 0;}
+  .header-actions{margin-left:auto; display:flex; gap:10px;}
+  .chip-btn{
+    display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25);
+    color:#fff; padding:9px 16px; border-radius:10px; font-family:'Barlow Condensed',sans-serif; font-weight:600;
+    font-size:13.5px; letter-spacing:0.3px; text-transform:uppercase; cursor:pointer; text-decoration:none;
+  }
+  .chip-btn:hover{background:rgba(255,255,255,0.22);}
+
+  main{max-width:1100px; margin:0 auto; padding:28px 24px 80px;}
+
+  .tabs{display:flex; gap:8px; margin-bottom:24px; border-bottom:2px solid var(--line);}
+  .tab-btn{
+    padding:12px 20px; background:none; border:none; cursor:pointer;
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:16px; color:var(--muted);
+    border-bottom:3px solid transparent; margin-bottom:-2px;
+  }
+  .tab-btn.active{color:var(--navy); border-bottom-color:var(--orange);}
+
+  .panel-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:10px;}
+  .panel-head h2{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:22px; color:var(--navy); margin:0;}
+  .btn{
+    display:inline-flex; align-items:center; gap:6px; padding:10px 18px; border-radius:10px; border:none;
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:14px; letter-spacing:0.3px;
+    text-transform:uppercase; cursor:pointer;
+  }
+  .btn-orange{background:var(--orange); color:#fff;}
+  .btn-orange:hover{background:#d4560f;}
+  .btn-navy{background:var(--navy); color:#fff;}
+  .btn-navy:hover{background:var(--navy-deep);}
+  .btn-outline{background:#fff; color:var(--navy); border:1.5px solid var(--line);}
+  .btn-outline:hover{border-color:var(--navy);}
+  .btn-danger-text{background:none; color:var(--danger); border:none; font-family:'Inter',sans-serif; font-size:13px; font-weight:600; cursor:pointer; text-decoration:underline;}
+  .btn-sm{padding:7px 12px; font-size:12.5px;}
+
+  .list{display:flex; flex-direction:column; gap:10px;}
+  .row-card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px;
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  }
+  .row-icon{width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .row-icon svg{width:20px; height:20px; stroke:#fff; fill:none; stroke-width:1.8;}
+  .row-main{flex-grow:1; min-width:180px;}
+  .row-main .name{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:17px; color:var(--navy);}
+  .row-main .meta{font-size:12.5px; color:var(--muted); margin-top:2px;}
+  .badge{display:inline-block; padding:3px 9px; border-radius:20px; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.3px;}
+  .badge-admin{background:#FFE9DC; color:var(--orange);}
+  .badge-user{background:#E4EAF5; color:var(--navy);}
+  .row-actions{display:flex; gap:8px; flex-shrink:0;}
+
+  .empty-hint{padding:30px; text-align:center; color:var(--muted); font-size:14px; background:#fff; border:1px dashed var(--line); border-radius:14px;}
+
+  /* ---------- MODAL ---------- */
+  .modal-backdrop{position:fixed; inset:0; background:rgba(15,39,78,0.5); display:flex; align-items:center; justify-content:center; z-index:200; padding:16px;}
+  .modal{background:#fff; border-radius:18px; padding:26px; width:100%; max-width:520px; max-height:88vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,0.3);}
+  .modal h3{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:21px; color:var(--navy); margin:0 0 18px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12px; font-weight:700; color:var(--navy); margin-bottom:5px; text-transform:uppercase; letter-spacing:0.4px;}
+  .field input[type=text], .field input[type=password], .field input[type=url], .field input[type=number], .field select, .field textarea{
+    width:100%; padding:10px 12px; border:1.5px solid var(--line); border-radius:9px; font-family:'Inter',sans-serif; font-size:14.5px; outline:none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--orange);}
+  .field textarea{resize:vertical; min-height:60px;}
+  .icon-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:8px;}
+  .icon-choice{
+    display:flex; align-items:center; justify-content:center; padding:10px; border:1.5px solid var(--line);
+    border-radius:10px; cursor:pointer; background:#fff;
+  }
+  .icon-choice svg{width:20px; height:20px; stroke:var(--navy); fill:none; stroke-width:1.8;}
+  .icon-choice.selected{border-color:var(--orange); background:#FFF3E9;}
+  .checkbox-list{display:flex; flex-direction:column; gap:8px; max-height:200px; overflow-y:auto; border:1px solid var(--line); border-radius:10px; padding:10px;}
+  .checkbox-item{display:flex; align-items:center; gap:8px; font-size:14px;}
+  .modal-actions{display:flex; gap:10px; margin-top:20px;}
+  .modal-actions .btn{flex:1; justify-content:center;}
+
+  .subsection{border-top:1px solid var(--line); margin-top:18px; padding-top:16px;}
+  .subsection h4{font-family:'Barlow Condensed',sans-serif; font-size:16px; color:var(--navy); margin:0 0 10px;}
+  .link-row{display:flex; gap:8px; align-items:flex-start; margin-bottom:10px; padding:10px; background:var(--paper); border-radius:10px;}
+  .link-row .link-fields{flex-grow:1; display:flex; flex-direction:column; gap:6px;}
+  .link-row input{padding:8px 10px; border:1px solid var(--line); border-radius:7px; font-size:13.5px; font-family:'Inter',sans-serif;}
+  .link-row .remove-link{background:var(--danger-bg); color:var(--danger); border:none; border-radius:7px; padding:6px 10px; cursor:pointer; font-size:12px; font-weight:700; flex-shrink:0;}
+
+  #accessDenied{max-width:480px; margin:80px auto; text-align:center; padding:0 20px;}
+  #accessDenied h2{font-family:'Barlow Condensed',sans-serif; color:var(--navy); font-size:26px;}
+</style>
+</head>
+<body>
+
+<div id="accessDenied" hidden>
+  <h2>Acesso restrito</h2>
+  <p>Esta área é exclusiva para administradores. Faça login como administrador na Central de Acessos.</p>
+  <a class="btn btn-navy" href="index.html">Voltar para a Central</a>
+</div>
+
+<div id="adminApp" hidden>
+  <header>
+    <div class="header-inner">
+      <div class="logo-mark">P</div>
+      <div>
+        <h1>Painel Admin</h1>
+        <p class="sub">Central de Acessos — Portoex</p>
+      </div>
+      <div class="header-actions">
+        <a class="chip-btn" href="index.html">← Voltar à Central</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabGuiasBtn">Guias</button>
+      <button class="tab-btn" id="tabUsersBtn">Usuários</button>
+    </div>
+
+    <!-- ============ GUIAS PANEL ============ -->
+    <div id="panelGuias">
+      <div class="panel-head">
+        <h2>Guias e acessos</h2>
+        <button class="btn btn-orange" id="newGuiaBtn">+ Nova guia</button>
+      </div>
+      <div class="list" id="guiasList"></div>
+    </div>
+
+    <!-- ============ USERS PANEL ============ -->
+    <div id="panelUsers" hidden>
+      <div class="panel-head">
+        <h2>Usuários</h2>
+        <button class="btn btn-orange" id="newUserBtn">+ Novo usuário</button>
+      </div>
+      <div class="list" id="usersList"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ GUIA MODAL ============ -->
+<div class="modal-backdrop" id="guiaModal" hidden>
+  <div class="modal">
+    <h3 id="guiaModalTitle">Nova guia</h3>
+    <form id="guiaForm">
+      <input type="hidden" id="guiaId">
+      <div class="field">
+        <label>Nome da guia</label>
+        <input type="text" id="guiaName" required placeholder="Ex: Mattel, Inventário, RH...">
+      </div>
+      <div class="field">
+        <label>Ícone</label>
+        <div class="icon-grid" id="guiaIconGrid"></div>
+        <input type="hidden" id="guiaIcon" value="link">
+      </div>
+      <div class="field">
+        <label>Ordem de exibição</label>
+        <input type="number" id="guiaOrder" value="0">
+      </div>
+
+      <div class="subsection">
+        <h4>Links desta guia</h4>
+        <div id="linksContainer"></div>
+        <button type="button" class="btn btn-outline btn-sm" id="addLinkBtn">+ Adicionar link</button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="guiaCancelBtn">Cancelar</button>
+        <button type="submit" class="btn btn-orange">Salvar guia</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ USER MODAL ============ -->
+<div class="modal-backdrop" id="userModal" hidden>
+  <div class="modal">
+    <h3 id="userModalTitle">Novo usuário</h3>
+    <form id="userForm">
+      <input type="hidden" id="userId">
+      <div class="field">
+        <label>Nome de exibição</label>
+        <input type="text" id="userDisplayName" required>
+      </div>
+      <div class="field">
+        <label>Usuário (login)</label>
+        <input type="text" id="userUsername" required>
+      </div>
+      <div class="field">
+        <label>Senha</label>
+        <input type="text" id="userPassword" required placeholder="Defina uma senha">
+      </div>
+      <div class="field">
+        <label>Papel</label>
+        <select id="userRole">
+          <option value="user">Usuário comum</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+      <div class="field" id="userGuiasField">
+        <label>Guias liberadas</label>
+        <div class="checkbox-list" id="userGuiasList"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="userCancelBtn">Cancelar</button>
+        <button type="submit" class="btn btn-orange">Salvar usuário</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  const ICONS = {
+    dashboard: 'M4 19V9m6 10V5m6 14v-7',
+    tag: 'M20.5 12.5L12 21l-9-9V4h8l9.5 9.5zM7 7h.01',
+    clipboard: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-5 9l2 2 4-4',
+    package: 'M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16zM3.27 6.96L12 12l8.73-5.04M12 22.08V12',
+    users: 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
+    calendar: 'M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z',
+    truck: 'M1 3h15v13H1zM16 8h4l3 3v5h-7V8zM5.5 21a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM18.5 21a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',
+    star: 'M12 15a4 4 0 100-8 4 4 0 000 8zM8.21 13.89L7 23l5-3 5 3-1.21-9.12',
+    gift: 'M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z',
+    barcode: 'M4 5v14M8 5v14M11 5v14M15 5v10M18 5v14M21 5v14',
+    link: 'M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.71-1.71'
+  };
+  function iconSvg(key){
+    const d = ICONS[key] || ICONS.link;
+    return '<svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="'+d+'"/></svg>';
+  }
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+  }
+
+  /* ============ SESSION / ACCESS CHECK ============ */
+  const SESSION_KEY = 'centralAcessosSession';
+  function getSession(){
+    try{ return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }catch(e){ return null; }
+  }
+  const session = getSession();
+  if (!session || session.role !== 'admin'){
+    document.getElementById('accessDenied').hidden = false;
+  } else {
+    document.getElementById('adminApp').hidden = false;
+    initAdmin();
+  }
+
+  function initAdmin(){
+    /* ---------- TABS ---------- */
+    const tabGuiasBtn = document.getElementById('tabGuiasBtn');
+    const tabUsersBtn = document.getElementById('tabUsersBtn');
+    const panelGuias = document.getElementById('panelGuias');
+    const panelUsers = document.getElementById('panelUsers');
+    tabGuiasBtn.addEventListener('click', () => {
+      tabGuiasBtn.classList.add('active'); tabUsersBtn.classList.remove('active');
+      panelGuias.hidden = false; panelUsers.hidden = true;
+    });
+    tabUsersBtn.addEventListener('click', () => {
+      tabUsersBtn.classList.add('active'); tabGuiasBtn.classList.remove('active');
+      panelUsers.hidden = false; panelGuias.hidden = true;
+    });
+
+    let allGuias = {};
+    let allUsers = {};
+
+    guiasRef.on('value', snap => { allGuias = snap.val() || {}; renderGuias(); renderUserGuiasChecklist(); });
+    usersRef.on('value', snap => { allUsers = snap.val() || {}; renderUsers(); });
+
+    /* ============ GUIAS LIST ============ */
+    const guiasList = document.getElementById('guiasList');
+    function renderGuias(){
+      const entries = Object.entries(allGuias).sort((a,b) => (a[1].order||0) - (b[1].order||0));
+      if (entries.length === 0){
+        guiasList.innerHTML = '<div class="empty-hint">Nenhuma guia cadastrada ainda. Clique em "+ Nova guia" para começar.</div>';
+        return;
+      }
+      guiasList.innerHTML = '';
+      entries.forEach(([gid, g]) => {
+        const linkCount = g.links ? Object.keys(g.links).length : 0;
+        const row = document.createElement('div');
+        row.className = 'row-card';
+        row.innerHTML = `
+          <div class="row-icon">${iconSvg(g.icon)}</div>
+          <div class="row-main">
+            <div class="name">${escapeHtml(g.name)}</div>
+            <div class="meta">${linkCount} link${linkCount===1?'':'s'} cadastrado${linkCount===1?'':'s'}</div>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-outline btn-sm" data-edit="${gid}">Editar</button>
+            <button class="btn-danger-text" data-delete="${gid}">Excluir</button>
+          </div>
+        `;
+        guiasList.appendChild(row);
+      });
+      guiasList.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openGuiaModal(b.dataset.edit)));
+      guiasList.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => deleteGuia(b.dataset.delete)));
+    }
+
+    function deleteGuia(gid){
+      const g = allGuias[gid];
+      if (!confirm('Excluir a guia "' + (g ? g.name : '') + '" e todos os links dentro dela? Essa ação não pode ser desfeita.')) return;
+      guiasRef.child(gid).remove();
+    }
+
+    /* ============ GUIA MODAL ============ */
+    const guiaModal = document.getElementById('guiaModal');
+    const guiaForm = document.getElementById('guiaForm');
+    const guiaModalTitle = document.getElementById('guiaModalTitle');
+    const guiaIconGrid = document.getElementById('guiaIconGrid');
+    const guiaIconInput = document.getElementById('guiaIcon');
+    const linksContainer = document.getElementById('linksContainer');
+
+    Object.keys(ICONS).forEach(key => {
+      const div = document.createElement('div');
+      div.className = 'icon-choice';
+      div.dataset.icon = key;
+      div.innerHTML = iconSvg(key);
+      div.addEventListener('click', () => {
+        guiaIconGrid.querySelectorAll('.icon-choice').forEach(c => c.classList.remove('selected'));
+        div.classList.add('selected');
+        guiaIconInput.value = key;
+      });
+      guiaIconGrid.appendChild(div);
+    });
+
+    function selectIcon(key){
+      guiaIconInput.value = key;
+      guiaIconGrid.querySelectorAll('.icon-choice').forEach(c => c.classList.toggle('selected', c.dataset.icon === key));
+    }
+
+    function addLinkRow(link){
+      link = link || { title:'', description:'', url:'' };
+      const row = document.createElement('div');
+      row.className = 'link-row';
+      row.innerHTML = `
+        <div class="link-fields">
+          <input type="text" class="link-title" placeholder="Título" value="${escapeHtml(link.title)}">
+          <input type="text" class="link-desc" placeholder="Descrição curta" value="${escapeHtml(link.description)}">
+          <input type="text" class="link-url" placeholder="https://..." value="${escapeHtml(link.url)}">
+        </div>
+        <button type="button" class="remove-link">Remover</button>
+      `;
+      row.querySelector('.remove-link').addEventListener('click', () => row.remove());
+      linksContainer.appendChild(row);
+    }
+
+    document.getElementById('addLinkBtn').addEventListener('click', () => addLinkRow());
+
+    document.getElementById('newGuiaBtn').addEventListener('click', () => openGuiaModal(null));
+    document.getElementById('guiaCancelBtn').addEventListener('click', () => guiaModal.hidden = true);
+
+    function openGuiaModal(gid){
+      guiaForm.reset();
+      linksContainer.innerHTML = '';
+      if (gid && allGuias[gid]){
+        const g = allGuias[gid];
+        guiaModalTitle.textContent = 'Editar guia';
+        document.getElementById('guiaId').value = gid;
+        document.getElementById('guiaName').value = g.name || '';
+        document.getElementById('guiaOrder').value = g.order || 0;
+        selectIcon(g.icon || 'link');
+        const links = g.links || {};
+        Object.entries(links).sort((a,b)=>(a[1].order||0)-(b[1].order||0)).forEach(([lid, link]) => {
+          addLinkRow(link);
+          linksContainer.lastChild.dataset.linkId = lid;
+        });
+      } else {
+        guiaModalTitle.textContent = 'Nova guia';
+        document.getElementById('guiaId').value = '';
+        selectIcon('link');
+        addLinkRow();
+      }
+      guiaModal.hidden = false;
+    }
+
+    guiaForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const gid = document.getElementById('guiaId').value;
+      const name = document.getElementById('guiaName').value.trim();
+      const icon = guiaIconInput.value;
+      const order = Number(document.getElementById('guiaOrder').value) || 0;
+
+      const links = {};
+      linksContainer.querySelectorAll('.link-row').forEach((row, idx) => {
+        const title = row.querySelector('.link-title').value.trim();
+        const description = row.querySelector('.link-desc').value.trim();
+        const url = row.querySelector('.link-url').value.trim();
+        if (!title || !url) return;
+        const lid = row.dataset.linkId || guiasRef.push().key;
+        links[lid] = { title, description, url, order: idx };
+      });
+
+      const guiaData = { name, icon, order, links };
+
+      if (gid){
+        await guiasRef.child(gid).set(guiaData);
+      } else {
+        await guiasRef.push().set(guiaData);
+      }
+      guiaModal.hidden = true;
+    });
+
+    /* ============ USERS LIST ============ */
+    const usersList = document.getElementById('usersList');
+    function renderUsers(){
+      const entries = Object.entries(allUsers);
+      if (entries.length === 0){
+        usersList.innerHTML = '<div class="empty-hint">Nenhum usuário cadastrado.</div>';
+        return;
+      }
+      usersList.innerHTML = '';
+      entries.forEach(([uid, u]) => {
+        const guiaCount = u.allowedGuias ? Object.keys(u.allowedGuias).filter(k => u.allowedGuias[k]).length : 0;
+        const row = document.createElement('div');
+        row.className = 'row-card';
+        row.innerHTML = `
+          <div class="row-icon">${iconSvg('users')}</div>
+          <div class="row-main">
+            <div class="name">${escapeHtml(u.displayName || u.username)} <span class="badge ${u.role==='admin'?'badge-admin':'badge-user'}">${u.role==='admin'?'Admin':'Usuário'}</span></div>
+            <div class="meta">Login: ${escapeHtml(u.username)} &middot; ${u.role==='admin' ? 'Acesso a todas as guias' : guiaCount + ' guia(s) liberada(s)'}</div>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-outline btn-sm" data-edit="${uid}">Editar</button>
+            <button class="btn-danger-text" data-delete="${uid}">Excluir</button>
+          </div>
+        `;
+        usersList.appendChild(row);
+      });
+      usersList.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openUserModal(b.dataset.edit)));
+      usersList.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => deleteUser(b.dataset.delete)));
+    }
+
+    function deleteUser(uid){
+      const u = allUsers[uid];
+      if (uid === session.uid){ alert('Você não pode excluir o próprio usuário logado.'); return; }
+      if (!confirm('Excluir o usuário "' + (u ? u.displayName || u.username : '') + '"?')) return;
+      usersRef.child(uid).remove();
+    }
+
+    /* ============ USER MODAL ============ */
+    const userModal = document.getElementById('userModal');
+    const userForm = document.getElementById('userForm');
+    const userModalTitle = document.getElementById('userModalTitle');
+    const userRoleSelect = document.getElementById('userRole');
+    const userGuiasField = document.getElementById('userGuiasField');
+    const userGuiasList = document.getElementById('userGuiasList');
+
+    userRoleSelect.addEventListener('change', () => {
+      userGuiasField.hidden = userRoleSelect.value === 'admin';
+    });
+
+    function renderUserGuiasChecklist(selectedGuiaIds){
+      selectedGuiaIds = selectedGuiaIds || {};
+      const entries = Object.entries(allGuias).sort((a,b) => (a[1].order||0) - (b[1].order||0));
+      if (entries.length === 0){
+        userGuiasList.innerHTML = '<div style="color:var(--muted); font-size:13px;">Nenhuma guia cadastrada ainda.</div>';
+        return;
+      }
+      userGuiasList.innerHTML = '';
+      entries.forEach(([gid, g]) => {
+        const item = document.createElement('label');
+        item.className = 'checkbox-item';
+        item.innerHTML = `<input type="checkbox" value="${gid}" ${selectedGuiaIds[gid] ? 'checked' : ''}> ${escapeHtml(g.name)}`;
+        userGuiasList.appendChild(item);
+      });
+    }
+
+    document.getElementById('newUserBtn').addEventListener('click', () => openUserModal(null));
+    document.getElementById('userCancelBtn').addEventListener('click', () => userModal.hidden = true);
+
+    function openUserModal(uid){
+      userForm.reset();
+      if (uid && allUsers[uid]){
+        const u = allUsers[uid];
+        userModalTitle.textContent = 'Editar usuário';
+        document.getElementById('userId').value = uid;
+        document.getElementById('userDisplayName').value = u.displayName || '';
+        document.getElementById('userUsername').value = u.username || '';
+        document.getElementById('userPassword').value = u.password || '';
+        userRoleSelect.value = u.role || 'user';
+        userGuiasField.hidden = userRoleSelect.value === 'admin';
+        renderUserGuiasChecklist(u.allowedGuias || {});
+      } else {
+        userModalTitle.textContent = 'Novo usuário';
+        document.getElementById('userId').value = '';
+        userRoleSelect.value = 'user';
+        userGuiasField.hidden = false;
+        renderUserGuiasChecklist({});
+      }
+      userModal.hidden = false;
+    }
+
+    userForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const uid = document.getElementById('userId').value;
+      const displayName = document.getElementById('userDisplayName').value.trim();
+      const username = document.getElementById('userUsername').value.trim();
+      const password = document.getElementById('userPassword').value;
+      const role = userRoleSelect.value;
+
+      // Prevent duplicate usernames
+      const dup = Object.entries(allUsers).find(([id, u]) => u.username === username && id !== uid);
+      if (dup){ alert('Já existe um usuário com esse login.'); return; }
+
+      const allowedGuias = {};
+      userGuiasList.querySelectorAll('input[type=checkbox]:checked').forEach(cb => { allowedGuias[cb.value] = true; });
+
+      const userData = { displayName, username, password, role, allowedGuias: role === 'admin' ? {} : allowedGuias };
+
+      if (uid){
+        await usersRef.child(uid).set(userData);
+      } else {
+        await usersRef.push().set(userData);
+      }
+      userModal.hidden = true;
+    });
+  }
+</script>
+</body>
+</html>
