@@ -301,6 +301,7 @@
 
   let allGuias = {};
   let currentGuiaId = null;
+  let currentUserData = null;
 
   /* Check if any users exist yet, to offer the first-admin setup flow */
   usersRef.once('value').then(snap => {
@@ -388,6 +389,7 @@
     // Fetch current permission set fresh (in case admin changed it since login)
     usersRef.child(session.uid).once('value').then(userSnap => {
       const userData = userSnap.val() || {};
+      currentUserData = userData;
       const allowed = userData.allowedGuias || {};
 
       let visible = entries;
@@ -431,11 +433,21 @@
     guiaHeadingIcon.innerHTML = iconSvg(guia.icon);
     guiaHeadingText.textContent = guia.name || 'Guia';
 
+    const session = getSession();
+    const isAdmin = session && session.role === 'admin';
     const links = guia.links || {};
-    const entries = Object.entries(links).sort((a,b) => (a[1].order||0) - (b[1].order||0));
+    let entries = Object.entries(links).sort((a,b) => (a[1].order||0) - (b[1].order||0));
+
+    if (!isAdmin){
+      const guiaLinkMap = (currentUserData && currentUserData.allowedLinks && currentUserData.allowedLinks[guiaId]) || null;
+      if (guiaLinkMap){
+        // explicit map exists: hide any link marked false; unlisted links default to visible
+        entries = entries.filter(([lid]) => guiaLinkMap[lid] !== false);
+      }
+    }
 
     if (entries.length === 0){
-      linksGrid.innerHTML = '<div class="empty-state"><h3>Nenhum link nesta guia</h3><p>O administrador ainda não cadastrou acessos aqui.</p></div>';
+      linksGrid.innerHTML = '<div class="empty-state"><h3>Nenhum link nesta guia</h3><p>O administrador ainda não liberou acessos aqui para o seu usuário.</p></div>';
       return;
     }
 
