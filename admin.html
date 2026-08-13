@@ -96,8 +96,14 @@
   }
   .icon-choice svg{width:20px; height:20px; stroke:var(--navy); fill:none; stroke-width:1.8;}
   .icon-choice.selected{border-color:var(--orange); background:#FFF3E9;}
-  .checkbox-list{display:flex; flex-direction:column; gap:8px; max-height:200px; overflow-y:auto; border:1px solid var(--line); border-radius:10px; padding:10px;}
+  .checkbox-list{display:flex; flex-direction:column; gap:4px; max-height:280px; overflow-y:auto; border:1px solid var(--line); border-radius:10px; padding:10px;}
   .checkbox-item{display:flex; align-items:center; gap:8px; font-size:14px;}
+  .guia-check-block{border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:8px;}
+  .guia-check-block:last-child{border-bottom:none; margin-bottom:0; padding-bottom:0;}
+  .guia-check-block .checkbox-item{font-weight:700; color:var(--navy); font-family:'Barlow Condensed',sans-serif; font-size:15px;}
+  .link-check-list{display:flex; flex-direction:column; gap:4px; margin:6px 0 2px 26px;}
+  .link-check-list .checkbox-item{font-size:13px; color:var(--ink); font-weight:400; font-family:'Inter',sans-serif;}
+  .link-check-list[hidden]{display:none;}
   .modal-actions{display:flex; gap:10px; margin-top:20px;}
   .modal-actions .btn{flex:1; justify-content:center;}
 
@@ -289,7 +295,7 @@
     let allGuias = {};
     let allUsers = {};
 
-    guiasRef.on('value', snap => { allGuias = snap.val() || {}; renderGuias(); renderUserGuiasChecklist(); });
+    guiasRef.on('value', snap => { allGuias = snap.val() || {}; renderGuias(); });
     usersRef.on('value', snap => { allUsers = snap.val() || {}; renderUsers(); });
 
     /* ============ GUIAS LIST ============ */
@@ -475,8 +481,9 @@
       userGuiasField.hidden = userRoleSelect.value === 'admin';
     });
 
-    function renderUserGuiasChecklist(selectedGuiaIds){
+    function renderUserGuiasChecklist(selectedGuiaIds, selectedLinks){
       selectedGuiaIds = selectedGuiaIds || {};
+      selectedLinks = selectedLinks || {};
       const entries = Object.entries(allGuias).sort((a,b) => (a[1].order||0) - (b[1].order||0));
       if (entries.length === 0){
         userGuiasList.innerHTML = '<div style="color:var(--muted); font-size:13px;">Nenhuma guia cadastrada ainda.</div>';
@@ -484,10 +491,42 @@
       }
       userGuiasList.innerHTML = '';
       entries.forEach(([gid, g]) => {
-        const item = document.createElement('label');
-        item.className = 'checkbox-item';
-        item.innerHTML = `<input type="checkbox" value="${gid}" ${selectedGuiaIds[gid] ? 'checked' : ''}> ${escapeHtml(g.name)}`;
-        userGuiasList.appendChild(item);
+        const guiaChecked = !!selectedGuiaIds[gid];
+        const links = g.links || {};
+        const linkEntries = Object.entries(links).sort((a,b) => (a[1].order||0) - (b[1].order||0));
+        const guiaLinkMap = selectedLinks[gid] || {};
+
+        const block = document.createElement('div');
+        block.className = 'guia-check-block';
+
+        const guiaLabel = document.createElement('label');
+        guiaLabel.className = 'checkbox-item';
+        guiaLabel.innerHTML = `<input type="checkbox" class="guia-checkbox" data-guia="${gid}" ${guiaChecked ? 'checked' : ''}> ${escapeHtml(g.name)}`;
+        block.appendChild(guiaLabel);
+
+        const linkList = document.createElement('div');
+        linkList.className = 'link-check-list';
+        linkList.dataset.guiaLinks = gid;
+        if (!guiaChecked) linkList.hidden = true;
+
+        if (linkEntries.length === 0){
+          linkList.innerHTML = '<div style="color:var(--muted); font-size:12.5px;">Esta guia ainda não tem links.</div>';
+        } else {
+          linkEntries.forEach(([lid, link]) => {
+            // default: visible unless explicitly set to false
+            const linkChecked = guiaLinkMap[lid] !== false;
+            const item = document.createElement('label');
+            item.className = 'checkbox-item';
+            item.innerHTML = `<input type="checkbox" class="link-checkbox" data-guia="${gid}" data-link="${lid}" ${linkChecked ? 'checked' : ''}> ${escapeHtml(link.title)}`;
+            linkList.appendChild(item);
+          });
+        }
+        block.appendChild(linkList);
+        userGuiasList.appendChild(block);
+
+        guiaLabel.querySelector('.guia-checkbox').addEventListener('change', (e) => {
+          linkList.hidden = !e.target.checked;
+        });
       });
     }
 
@@ -505,13 +544,13 @@
         document.getElementById('userPassword').value = u.password || '';
         userRoleSelect.value = u.role || 'user';
         userGuiasField.hidden = userRoleSelect.value === 'admin';
-        renderUserGuiasChecklist(u.allowedGuias || {});
+        renderUserGuiasChecklist(u.allowedGuias || {}, u.allowedLinks || {});
       } else {
         userModalTitle.textContent = 'Novo usuário';
         document.getElementById('userId').value = '';
         userRoleSelect.value = 'user';
         userGuiasField.hidden = false;
-        renderUserGuiasChecklist({});
+        renderUserGuiasChecklist({}, {});
       }
       userModal.hidden = false;
     }
@@ -529,9 +568,17 @@
       if (dup){ alert('Já existe um usuário com esse login.'); return; }
 
       const allowedGuias = {};
-      userGuiasList.querySelectorAll('input[type=checkbox]:checked').forEach(cb => { allowedGuias[cb.value] = true; });
+      const allowedLinks = {};
+      userGuiasList.querySelectorAll('.guia-checkbox:checked').forEach(cb => { allowedGuias[cb.dataset.guia] = true; });
+      userGuiasList.querySelectorAll('.link-checkbox').forEach(cb => {
+        const gid = cb.dataset.guia;
+        const lid = cb.dataset.link;
+        if (!allowedGuias[gid]) return; // only store link prefs for guias that are actually allowed
+        if (!allowedLinks[gid]) allowedLinks[gid] = {};
+        allowedLinks[gid][lid] = cb.checked;
+      });
 
-      const userData = { displayName, username, password, role, allowedGuias: role === 'admin' ? {} : allowedGuias };
+      const userData = { displayName, username, password, role, allowedGuias: role === 'admin' ? {} : allowedGuias, allowedLinks: role === 'admin' ? {} : allowedLinks };
 
       if (uid){
         await usersRef.child(uid).set(userData);
