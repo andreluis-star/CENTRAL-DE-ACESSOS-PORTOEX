@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portoex | Importar acessos iniciais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{ --navy:#1A3A6E; --navy-deep:#0F274E; --orange:#E8611A; --paper:#F5F6F8; --muted:#6B7686; --line:#E4E7EC; }
+  *{box-sizing:border-box;}
+  body{margin:0; min-height:100vh; background:linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+       display:flex; align-items:center; justify-content:center; font-family:'Inter',sans-serif; padding:20px;}
+  .card{background:#fff; border-radius:20px; padding:34px 30px; max-width:460px; width:100%; box-shadow:0 20px 50px rgba(0,0,0,0.3);}
+  h1{font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:24px; color:var(--navy); margin:0 0 6px;}
+  p{color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 20px;}
+  ul{margin:0 0 22px; padding-left:20px; font-size:13.5px; color:#333; line-height:1.7;}
+  button{
+    width:100%; padding:13px; border:none; border-radius:10px; background:var(--orange); color:#fff;
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:16px; letter-spacing:0.4px;
+    text-transform:uppercase; cursor:pointer;
+  }
+  button:disabled{opacity:0.5; cursor:default;}
+  #status{margin-top:16px; font-size:13.5px; padding:10px 12px; border-radius:8px; display:none;}
+  #status.ok{display:block; background:#E6F4EA; color:#1E6B3A;}
+  #status.err{display:block; background:#FFE9E4; color:#B23A0E;}
+  #status.warn{display:block; background:#FFF3E9; color:#8A4413;}
+  a.back{display:inline-block; margin-top:16px; font-size:13.5px; color:var(--navy); font-weight:600;}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Importar acessos iniciais</h1>
+    <p>Isso cria a guia <b>"LOGÍSTICA INTERNA"</b> já com os 12 links que você tinha na versão anterior da central. Use apenas uma vez.</p>
+    <ul>
+      <li>Painel Geral de Dados</li>
+      <li>Dash Expedição</li>
+      <li>Ferramentas Mattel</li>
+      <li>Bipador Mattel</li>
+      <li>Conferência / Controle de Insumos e Paletes</li>
+      <li>Coletor de Dados — Conferente</li>
+      <li>Inventário — Gestão Inteligente</li>
+      <li>Inventário — Coleta de Dados</li>
+      <li>Painel de Vagas / Acertos Automáticos</li>
+      <li>Sistema de Incentivo</li>
+      <li>Formulário de Férias</li>
+      <li>Agenda Conjunta — Captação de Fretes</li>
+    </ul>
+    <button id="importBtn">Criar guia "Logística Interna"</button>
+    <div id="status"></div>
+    <a class="back" href="index.html">← Voltar para a Central</a>
+  </div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  const importBtn = document.getElementById('importBtn');
+  const statusEl = document.getElementById('status');
+
+  const LINKS = [
+    { title:"Painel Geral de Dados", description:"Visão consolidada de indicadores de terceiros e operação.", url:"https://andreluis-star.github.io/Painel_Terceiros/", icon:"dashboard" },
+    { title:"Dash Expedição", description:"Indicadores operacionais da Expedição / Logística Interna.", url:"https://andreluis-star.github.io/PAINEL-EXP/config.html", icon:"dashboard" },
+    { title:"Ferramentas Mattel", description:"Construção e acompanhamento de todas as etapas do processo Mattel.", url:"https://andreluis-star.github.io/ETIQUETAS-MATTEL/", icon:"tag" },
+    { title:"Bipador Mattel", description:"Conferência por Processo, Minuta ou Nota Fiscal dos itens Mattel.", url:"https://andreluis-star.github.io/MATTEL-BIPADOR/", icon:"barcode" },
+    { title:"Conferência / Controle de Insumos e Paletes", description:"Painel administrativo do programa de conferência geral.", url:"https://andreluis-star.github.io/conferencia-geral/admin.html", icon:"clipboard" },
+    { title:"Coletor de Dados — Conferente", description:"Interface mobile do conferente para lançamento de doca, insumos e paletes.", url:"https://andreluis-star.github.io/conferencia-geral/conferente.html", icon:"clipboard" },
+    { title:"Inventário — Gestão Inteligente", description:"Sistema de gestão do inventário, com estatísticas por operador e localizações.", url:"https://andreluis-star.github.io/INVENTARIO_PORTOEX_2026/", icon:"package" },
+    { title:"Inventário — Coleta de Dados", description:"App de leitura por código de barras para apontamento em campo.", url:"https://alacosta27-png.github.io/portoex-inventario/", icon:"package" },
+    { title:"Painel de Vagas / Acertos Automáticos", description:"Mural de vagas, ponto e avaliação de mão de obra terceirizada.", url:"https://alacosta27-png.github.io/CONTROLE-MAO-DE-OBRA/", icon:"users" },
+    { title:"Sistema de Incentivo", description:"Acompanhamento de metas e premiação da equipe.", url:"https://alacosta27-png.github.io/INCENTIVO_PORTOEX/", icon:"star" },
+    { title:"Formulário de Férias", description:"Solicitação e preenchimento de férias pelos colaboradores.", url:"https://andreluis-star.github.io/SOLICITA-FERIAS/", icon:"calendar" },
+    { title:"Agenda Conjunta — Captação de Fretes", description:"Agendamento colaborativo para captação de fretes com terceiros.", url:"https://andreluis-star.github.io/AGENDA-TERCEIROS/", icon:"truck" }
+  ];
+
+  function showStatus(msg, type){
+    statusEl.textContent = msg;
+    statusEl.className = type;
+  }
+
+  importBtn.addEventListener('click', async () => {
+    importBtn.disabled = true;
+    showStatus('Importando…', 'warn');
+    try{
+      const snap = await guiasRef.once('value');
+      const existing = snap.val() || {};
+      const already = Object.values(existing).some(g => g.name === 'LOGÍSTICA INTERNA');
+      if (already){
+        showStatus('Já existe uma guia "LOGÍSTICA INTERNA". Nada foi alterado para evitar duplicar.', 'err');
+        importBtn.disabled = false;
+        return;
+      }
+
+      const links = {};
+      LINKS.forEach((link, idx) => {
+        const lid = guiasRef.push().key;
+        links[lid] = { ...link, order: idx };
+      });
+
+      await guiasRef.push().set({
+        name: 'LOGÍSTICA INTERNA',
+        icon: 'truck',
+        order: 0,
+        links
+      });
+
+      showStatus('Guia "LOGÍSTICA INTERNA" criada com os 12 acessos! Pode voltar para a Central.', 'ok');
+    }catch(err){
+      console.error(err);
+      showStatus('Erro ao importar. Verifique se o firebase-config.js está preenchido corretamente.', 'err');
+      importBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
