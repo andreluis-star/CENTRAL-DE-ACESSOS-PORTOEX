@@ -118,6 +118,10 @@
   .guia-btn svg{width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:2;}
   .guia-btn:hover{background:rgba(255,255,255,0.16); border-color:rgba(255,255,255,0.35);}
   .guia-btn.active{background:var(--orange); border-color:var(--orange); color:#fff;}
+  .guia-btn.fav-pin{background:rgba(245,194,77,0.18); border-color:rgba(245,194,77,0.45); color:#FFDE9E;}
+  .guia-btn.fav-pin svg{stroke:#FFDE9E;}
+  .guia-btn.fav-pin.active{background:#E8A93A; border-color:#E8A93A; color:#fff;}
+  .guia-btn.fav-pin.active svg{stroke:#fff; fill:#fff;}
   .guia-empty{color:#AEB9CC; font-size:14px; font-style:italic;}
 
   /* ---------- MAIN ---------- */
@@ -132,8 +136,18 @@
     background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px;
     text-decoration:none; color:var(--ink); display:flex; flex-direction:column; gap:14px;
     transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    position:relative;
   }
   .card:hover{transform:translateY(-4px); box-shadow:0 14px 30px rgba(26,58,110,0.14); border-color:var(--orange);}
+  .fav-star{
+    position:absolute; top:14px; right:14px; width:30px; height:30px; border-radius:8px; border:none;
+    background:rgba(255,255,255,0.9); display:flex; align-items:center; justify-content:center; cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,0.08); z-index:2;
+  }
+  .fav-star svg{width:17px; height:17px; stroke:#C7CDD8; fill:none; stroke-width:1.8; transition:all .15s;}
+  .fav-star.active svg{stroke:#E8A93A; fill:#F5C24D;}
+  .fav-star:hover svg{stroke:#E8A93A;}
+  .fav-guia-tag{font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.3px; font-weight:600;}
   .card .icon-wrap{width:46px; height:46px; border-radius:12px; background:linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
   .card .icon-wrap svg{width:24px; height:24px; stroke:#fff; fill:none; stroke-width:1.8;}
   .card-title{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:19px; line-height:1.2; color:var(--navy); margin:0;}
@@ -200,7 +214,7 @@
       <div class="header-top">
         <div class="logo-mark">P</div>
         <div class="brand-text">
-          <div class="eyebrow">Portoex &middot; Logística Interna / Expedição</div>
+          <div class="eyebrow">PORTOEX - Nossa missão é ir além das entregas!</div>
           <h1>Central de Acessos</h1>
           <p>Painel único com os sistemas internos por setor. Cada usuário vê apenas as guias liberadas pelo administrador.</p>
         </div>
@@ -379,6 +393,8 @@
     });
   }
 
+  const FAVORITES_ID = '__favorites__';
+
   function renderGuiaButtons(){
     const session = getSession();
     if (!session) return;
@@ -399,16 +415,35 @@
       visible.sort((a,b) => (a[1].order||0) - (b[1].order||0));
 
       guiaRow.innerHTML = '';
+
+      // Pinned "Favoritos" shortcut — always shown once logged in
+      const favBtn = document.createElement('button');
+      favBtn.className = 'guia-btn fav-pin' + (currentGuiaId === FAVORITES_ID ? ' active' : '');
+      favBtn.innerHTML = iconSvg('star') + '<span>Favoritos</span>';
+      favBtn.addEventListener('click', () => {
+        currentGuiaId = FAVORITES_ID;
+        renderGuiaButtons();
+      });
+      guiaRow.appendChild(favBtn);
+
       if (visible.length === 0){
-        guiaRow.innerHTML = '<span class="guia-empty">Nenhuma guia liberada para o seu usuário ainda.</span>';
-        linksGrid.innerHTML = '';
-        guiaHeading.hidden = true;
-        emptyState.hidden = false;
+        const empty = document.createElement('span');
+        empty.className = 'guia-empty';
+        empty.textContent = 'Nenhuma guia liberada para o seu usuário ainda.';
+        guiaRow.appendChild(empty);
+        if (currentGuiaId === FAVORITES_ID){
+          emptyState.hidden = true;
+          renderLinksGrid(null, FAVORITES_ID);
+        } else {
+          linksGrid.innerHTML = '';
+          guiaHeading.hidden = true;
+          emptyState.hidden = false;
+        }
         return;
       }
       emptyState.hidden = true;
 
-      if (!currentGuiaId || !visible.find(([gid]) => gid === currentGuiaId)){
+      if (!currentGuiaId || (currentGuiaId !== FAVORITES_ID && !visible.find(([gid]) => gid === currentGuiaId))){
         currentGuiaId = visible[0][0];
       }
 
@@ -423,18 +458,99 @@
         guiaRow.appendChild(btn);
       });
 
-      renderLinksGrid(allGuias[currentGuiaId], currentGuiaId);
+      if (currentGuiaId === FAVORITES_ID){
+        renderLinksGrid(null, FAVORITES_ID);
+      } else {
+        renderLinksGrid(allGuias[currentGuiaId], currentGuiaId);
+      }
     });
   }
 
+  function isFavorited(lid){
+    return !!(currentUserData && currentUserData.favorites && currentUserData.favorites[lid]);
+  }
+
+  function toggleFavorite(lid, guiaId){
+    const session = getSession();
+    if (!session) return;
+    const favRef = usersRef.child(session.uid).child('favorites').child(lid);
+    if (isFavorited(lid)){
+      favRef.remove();
+      if (!currentUserData.favorites) currentUserData.favorites = {};
+      delete currentUserData.favorites[lid];
+    } else {
+      favRef.set(guiaId);
+      if (!currentUserData.favorites) currentUserData.favorites = {};
+      currentUserData.favorites[lid] = guiaId;
+    }
+    // Re-render current view so the star / favorites list updates immediately
+    if (currentGuiaId === FAVORITES_ID){
+      renderLinksGrid(null, FAVORITES_ID);
+    } else {
+      renderLinksGrid(allGuias[currentGuiaId], currentGuiaId);
+    }
+  }
+
+  function buildCard(lid, link, guia, guiaId, showGuiaTag){
+    const a = document.createElement('a');
+    a.className = 'card';
+    a.href = link.url || '#';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    const favActive = isFavorited(lid);
+    a.innerHTML = `
+      <button type="button" class="fav-star${favActive ? ' active' : ''}" aria-label="Favoritar" data-lid="${lid}" data-gid="${guiaId}">
+        ${iconSvg('star')}
+      </button>
+      <div class="icon-wrap">${iconSvg(link.icon || (guia && guia.icon))}</div>
+      ${showGuiaTag ? '<span class="fav-guia-tag">' + escapeHtml((guia && guia.name) || '') + '</span>' : ''}
+      <h3 class="card-title">${escapeHtml(link.title || 'Sem título')}</h3>
+      <p class="card-desc">${escapeHtml(link.description || '')}</p>
+      <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+    `;
+    a.querySelector('.fav-star').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleFavorite(lid, guiaId);
+    });
+    return a;
+  }
+
   function renderLinksGrid(guia, guiaId){
+    const session = getSession();
+    const isAdmin = session && session.role === 'admin';
+
+    if (guiaId === FAVORITES_ID){
+      guiaHeading.hidden = false;
+      guiaHeadingIcon.innerHTML = iconSvg('star');
+      guiaHeadingText.textContent = 'Favoritos';
+
+      const favorites = (currentUserData && currentUserData.favorites) || {};
+      const favEntries = Object.entries(favorites)
+        .map(([lid, gid]) => {
+          const g = allGuias[gid];
+          const link = g && g.links && g.links[lid];
+          return link ? { lid, link, guia: g, gid } : null;
+        })
+        .filter(Boolean);
+
+      if (favEntries.length === 0){
+        linksGrid.innerHTML = '<div class="empty-state"><h3>Nenhum favorito ainda</h3><p>Clique na estrela de qualquer acesso para adicioná-lo aqui.</p></div>';
+        return;
+      }
+
+      linksGrid.innerHTML = '';
+      favEntries.forEach(({ lid, link, guia: g, gid }) => {
+        linksGrid.appendChild(buildCard(lid, link, g, gid, true));
+      });
+      return;
+    }
+
     if (!guia){ linksGrid.innerHTML = ''; guiaHeading.hidden = true; return; }
     guiaHeading.hidden = false;
     guiaHeadingIcon.innerHTML = iconSvg(guia.icon);
     guiaHeadingText.textContent = guia.name || 'Guia';
 
-    const session = getSession();
-    const isAdmin = session && session.role === 'admin';
     const links = guia.links || {};
     let entries = Object.entries(links).sort((a,b) => (a[1].order||0) - (b[1].order||0));
 
@@ -453,18 +569,7 @@
 
     linksGrid.innerHTML = '';
     entries.forEach(([lid, link]) => {
-      const a = document.createElement('a');
-      a.className = 'card';
-      a.href = link.url || '#';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.innerHTML = `
-        <div class="icon-wrap">${iconSvg(link.icon || guia.icon)}</div>
-        <h3 class="card-title">${escapeHtml(link.title || 'Sem título')}</h3>
-        <p class="card-desc">${escapeHtml(link.description || '')}</p>
-        <span class="card-cta">Acessar <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></span>
-      `;
-      linksGrid.appendChild(a);
+      linksGrid.appendChild(buildCard(lid, link, guia, guiaId, false));
     });
   }
 
