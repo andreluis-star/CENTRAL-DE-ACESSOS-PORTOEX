@@ -1,10 +1,11 @@
-const CACHE_NAME = "portoex-hub-v2";
+const CACHE_NAME = "portoex-hub-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./admin.html",
   "./firebase-config.js",
   "./manifest.json",
+  "./logo-portoex.png",
   "./icon-192.png",
   "./icon-512.png"
 ];
