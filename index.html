@@ -37,9 +37,7 @@
     box-shadow:0 20px 50px rgba(0,0,0,0.3);
   }
   .login-logo{
-    width:56px; height:56px; border-radius:14px; background:var(--orange);
-    display:flex; align-items:center; justify-content:center; margin:0 auto 18px;
-    font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:30px; color:#fff;
+    width:auto; height:44px; margin:0 auto 18px; display:block;
   }
   .login-card h1{
     font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:26px;
@@ -81,12 +79,11 @@
   }
   .header-inner{max-width:1180px; margin:0 auto; position:relative; z-index:1;}
   .header-top{display:flex; align-items:center; gap:20px; flex-wrap:wrap;}
-  .logo-mark{
-    width:60px; height:60px; border-radius:14px; background:var(--orange);
-    display:flex; align-items:center; justify-content:center; flex-shrink:0;
-    font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:32px; color:#fff;
-    box-shadow:0 8px 20px rgba(0,0,0,0.25);
+  .logo-plate{
+    background:#fff; border-radius:14px; padding:10px 16px; display:flex; align-items:center;
+    flex-shrink:0; box-shadow:0 8px 20px rgba(0,0,0,0.25);
   }
+  .logo-plate img{height:40px; width:auto; display:block;}
   .brand-text .eyebrow{font-family:'Barlow Condensed',sans-serif; text-transform:uppercase; letter-spacing:3px; font-size:12.5px; color:var(--orange-soft); font-weight:600;}
   .brand-text h1{font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:38px; margin:2px 0 4px; letter-spacing:0.5px;}
   .brand-text p{margin:0; color:#C9D3E4; font-size:14.5px; max-width:520px;}
@@ -184,7 +181,7 @@
 <!-- ============ LOGIN SCREEN ============ -->
 <div id="loginScreen">
   <div class="login-card">
-    <div class="login-logo">P</div>
+    <img class="login-logo" src="logo-portoex.png" alt="Portoex — Transportando Soluções">
     <h1>Central de Acessos</h1>
     <p class="sub">Portoex &middot; Logística Interna / Expedição</p>
 
@@ -212,9 +209,9 @@
   <header>
     <div class="header-inner">
       <div class="header-top">
-        <div class="logo-mark">P</div>
+        <div class="logo-plate"><img src="logo-portoex.png" alt="Portoex — Transportando Soluções"></div>
         <div class="brand-text">
-          <div class="eyebrow">PORTOEX - Nossa missão é ir além das entregas!</div>
+          <div class="eyebrow">PORTOEX - Nossa rota é ir além das entregas!</div>
           <h1>Central de Acessos</h1>
           <p>Painel único com os sistemas internos por setor. Cada usuário vê apenas as guias liberadas pelo administrador.</p>
         </div>
@@ -252,7 +249,7 @@
     </div>
   </main>
 
-  <footer>Uso interno &middot; <strong>Portoex</strong> — Coordenação de Logística Interna / Expedição</footer>
+  <footer>PORTOEX — A utilização deste portal está condicionada às normas e diretrizes internas vigentes.</footer>
 </div>
 
 <div class="modal-backdrop" id="iosModal" hidden>
